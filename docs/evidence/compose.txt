@@ -1,0 +1,8 @@
+PASS version=local ticket=5 queue=network priority=high status=closed events=4
+PASS version=local ticket=6 queue=major_incidents priority=high status=closed events=4
+helpdesk-course-api-1      helpdesk-backend:local   "uvicorn api:app --h…"   api       10 seconds ago   Up 6 seconds (healthy)    8000/tcp
+helpdesk-course-db-1       postgres:17-alpine       "docker-entrypoint.s…"   db        26 minutes ago   Up 12 minutes (healthy)   5432/tcp
+helpdesk-course-redis-1    redis:7.4-alpine         "docker-entrypoint.s…"   redis     26 minutes ago   Up 12 minutes (healthy)   6379/tcp
+helpdesk-course-web-1      helpdesk-web:local       "/docker-entrypoint.…"   web       10 seconds ago   Up 1 second               127.0.0.1:8080->8080/tcp
+helpdesk-course-worker-1   helpdesk-backend:local   "python worker.py"       worker    10 seconds ago   Up 1 second               8000/tcp
+172.20.0.2        api  api

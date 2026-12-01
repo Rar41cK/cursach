@@ -1,3 +1,4 @@
+import signal
 import time
 
 import psycopg
@@ -40,9 +41,17 @@ def process(ticket_id):
 
 
 def main():
+    stopping = False
+
+    def request_shutdown(_signum, _frame):
+        nonlocal stopping
+        stopping = True
+
+    signal.signal(signal.SIGTERM, request_shutdown)
+    signal.signal(signal.SIGINT, request_shutdown)
     queue = broker()
     next_scan = 0.0
-    while True:
+    while not stopping:
         try:
             if time.monotonic() >= next_scan:
                 reschedule(queue)

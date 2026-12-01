@@ -1,0 +1,14 @@
+GitHub Actions workspace: Rar41cK/cursach
+Run: 46692111940
+Commit: 62f950a01bf7b62a61beafd047ebfcd2b48f0d07
+https://github.com/Rar41cK/cursach/actions/runs/46692111940
+
+test           success  https://github.com/Rar41cK/cursach/actions/runs/46692111940/job/142802033525
+publish        success  https://github.com/Rar41cK/cursach/actions/runs/46692111940/job/142802550816
+deploy-preview success  https://github.com/Rar41cK/cursach/actions/runs/46692111940/job/142803928182
+deploy         skipped  постоянный runner не выбран
+
+Проверенные шаги deploy-preview:
+- Create a three-node Kubernetes preview
+- Configure registry access
+- Deploy commit and verify preview

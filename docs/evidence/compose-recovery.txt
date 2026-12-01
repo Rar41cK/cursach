@@ -1,0 +1,31 @@
+Container helpdesk-course-worker-1 Stopping
+ Container helpdesk-course-worker-1 Stopped
+ Container helpdesk-course-redis-1 Stopping
+ Container helpdesk-course-redis-1 Stopped
+PASS ticket=3 stored=pending while Redis and worker stopped
+ Container helpdesk-course-redis-1 Starting
+ Container helpdesk-course-redis-1 Started
+ Container helpdesk-course-redis-1 Waiting
+ Container helpdesk-course-db-1 Waiting
+ Container helpdesk-course-db-1 Healthy
+ Container helpdesk-course-redis-1 Healthy
+ Container helpdesk-course-api-1 Waiting
+ Container helpdesk-course-redis-1 Waiting
+ Container helpdesk-course-redis-1 Healthy
+ Container helpdesk-course-api-1 Healthy
+ Container helpdesk-course-worker-1 Starting
+ Container helpdesk-course-worker-1 Started
+PASS ticket=3 routed once after worker and Redis restarted
+ Container helpdesk-course-db-1 Restarting
+ Container helpdesk-course-db-1 Started
+PASS ticket=3 remains accessible after PostgreSQL restart
+ status | count
+--------+-------
+ closed |     2
+ queued |     1
+(2 rows)
+
+ events
+--------
+     10
+(1 row)

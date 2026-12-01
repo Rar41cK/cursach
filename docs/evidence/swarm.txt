@@ -1,0 +1,16 @@
+j6l4kzetqp7x09drkbfhwve0n *   helpdesk-course-manager    Ready     Active         Leader           28.5.2
+wrr6itc9zuimka0sg1wlzxmdk     helpdesk-course-worker-a   Ready     Active                          28.5.2
+m7rlo4gs9adu1kq9zujt0shbm     helpdesk-course-worker-b   Ready     Active                          28.5.2
+PASS version=local ticket=1 queue=network priority=high status=closed events=4
+wslcwb62j9b2   helpdesk_api.1      helpdesk-course-registry:5000/helpdesk-backend:local   helpdesk-course-worker-b   Running         Running less than a second ago
+jgfkro4cgqd1   helpdesk_api.2      helpdesk-course-registry:5000/helpdesk-backend:local   helpdesk-course-worker-a   Running         Running less than a second ago
+Stopping task z5ym7t8y5lou on helpdesk-course-worker-b
+PASS version=local ticket=3 queue=network priority=high status=closed events=4
+am26w3e9bro9   helpdesk_api.1       helpdesk-course-registry:5000/helpdesk-backend:local   helpdesk-course-worker-b   Running         Running less than a second ago
+z5ym7t8y5lou    \_ helpdesk_api.1   helpdesk-course-registry:5000/helpdesk-backend:local   helpdesk-course-worker-b   Shutdown        Failed 8 seconds ago             "task: non-zero exit (137)"
+wslcwb62j9b2    \_ helpdesk_api.1   helpdesk-course-registry:5000/helpdesk-backend:local   helpdesk-course-worker-b   Shutdown        Failed 9 minutes ago             "task: non-zero exit (137)"
+jgfkro4cgqd1   helpdesk_api.2       helpdesk-course-registry:5000/helpdesk-backend:local   helpdesk-course-worker-a   Running         Running 21 minutes ago
+
+PASS version=course-final ticket=5 queue=major_incidents priority=high status=closed events=4
+bh5ju3g1nibo   helpdesk_api.1          helpdesk-course-registry:5000/helpdesk-backend:course-final     helpdesk-course-worker-b   Running         Running 10 seconds ago
+gkkkd21bsssm   helpdesk_api.2          helpdesk-course-registry:5000/helpdesk-backend:course-final     helpdesk-course-worker-a   Running         Running 20 seconds ago

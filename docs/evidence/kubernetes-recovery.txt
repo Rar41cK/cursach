@@ -1,0 +1,12 @@
+pod "api-576995d46f-v9559" deleted from helpdesk namespace
+pod "api-576995d46f-w8b8l" deleted from helpdesk namespace
+helpdesk-course-control-plane   Ready    control-plane   27m   v1.34.0   172.19.0.4    <none>        Debian GNU/Linux 12 (bookworm)   7.0.12-linuxkit   containerd://2.1.3
+helpdesk-course-worker          Ready    <none>          26m   v1.34.0   172.19.0.3    <none>        Debian GNU/Linux 12 (bookworm)   7.0.12-linuxkit   containerd://2.1.3
+helpdesk-course-worker2         Ready    <none>          26m   v1.34.0   172.19.0.2    <none>        Debian GNU/Linux 12 (bookworm)   7.0.12-linuxkit   containerd://2.1.3
+persistentvolumeclaim/postgres-data   Bound    pvc-35fc6986-43d4-4c65-b7c3-b81844367407   1Gi        RWO            standard       <unset>                 9m26s   Filesystem
+PASS version=baseline ticket=2 queue=network priority=high status=closed events=4
+PASS version=baseline ticket=4 queue=applications priority=high status=closed events=4
+API before: ['pod/api-576995d46f-8zpww', 'pod/api-576995d46f-pktxg']
+pod "api-576995d46f-8zpww" deleted from helpdesk namespace
+API after: ['pod/api-576995d46f-bzkw5', 'pod/api-576995d46f-pktxg']
+PASS ticket=6 still present after API Pod replacement

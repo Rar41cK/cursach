@@ -4,6 +4,7 @@ metadata:
   name: api
 spec:
   replicas: 2
+  minReadySeconds: 3
   revisionHistoryLimit: 4
   selector:
     matchLabels: {app: api}
@@ -30,6 +31,10 @@ spec:
             - secretRef: {name: helpdesk-config}
           ports:
             - {name: http, containerPort: 8000}
+          lifecycle:
+            preStop:
+              exec:
+                command: [python, "-c", "import time; time.sleep(5)"]
           startupProbe:
             httpGet: {path: /api/health/live, port: http}
             periodSeconds: 3
@@ -54,10 +59,13 @@ spec:
   revisionHistoryLimit: 4
   selector:
     matchLabels: {app: worker}
+  strategy:
+    type: Recreate
   template:
     metadata:
       labels: {app: worker}
     spec:
+      terminationGracePeriodSeconds: 12
       automountServiceAccountToken: false
       containers:
         - name: worker

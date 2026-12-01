@@ -67,6 +67,6 @@ sw tag postgres:17-alpine "$DB_IMAGE"
 sw tag redis:7.4-alpine "$CACHE_IMAGE"
 for image in "$WEB_IMAGE" "$BACKEND_IMAGE" "$DB_IMAGE" "$CACHE_IMAGE"; do sw push "$image"; done
 docker exec -i -e WEB_IMAGE -e BACKEND_IMAGE -e DB_IMAGE -e CACHE_IMAGE "$manager" \
-  docker stack deploy -c - helpdesk < deploy/swarm.yaml
+  docker stack deploy --detach=false -c - helpdesk < deploy/swarm.yaml
 sw node ls
 sw stack services helpdesk
