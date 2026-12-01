@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Служба поддержки</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header><div class="top"><a href="/">Служба поддержки</a><div id="account" hidden><span id="role"></span><button id="logout" class="quiet">Выйти</button></div></div></header>
+  <main>
+    <p id="flash" role="status" hidden></p>
+    <section id="login-panel">
+      <h1>Вход в систему</h1>
+      <p class="muted">Войдите, чтобы создать заявку или открыть очередь оператора.</p>
+      <form id="login">
+        <label>Логин<input name="username" autocomplete="username" required></label>
+        <label>Пароль<input name="password" type="password" autocomplete="current-password" required></label>
+        <button>Войти</button>
+      </form>
+    </section>
+    <section id="workspace" hidden>
+      <div class="heading"><h1 id="workspace-title">Заявки</h1><button id="refresh" class="quiet">Обновить</button></div>
+      <div class="workspace-grid">
+        <div>
+          <div id="list" aria-label="Список заявок"></div>
+          <article id="detail" hidden></article>
+        </div>
+        <section id="compose-panel" hidden>
+          <h2>Новая заявка</h2>
+          <form id="create">
+            <label>Тема<input name="title" minlength="4" maxlength="120" required></label>
+            <label>Описание<textarea name="description" rows="4" minlength="8" maxlength="4000" required></textarea></label>
+            <label>Категория<select name="category"><option value="network">Сеть</option><option value="access">Доступ</option><option value="software">Программы</option><option value="other">Другое</option></select></label>
+            <label>Масштаб проблемы<select name="impact"><option value="individual">Один пользователь</option><option value="department">Весь отдел</option></select></label>
+            <button>Отправить заявку</button>
+          </form>
+        </section>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

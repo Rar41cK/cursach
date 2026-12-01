@@ -1,0 +1,78 @@
+version: "3.8"
+services:
+  web:
+    image: ${WEB_IMAGE}
+    ports:
+      - target: 8080
+        published: 8080
+        protocol: tcp
+        mode: ingress
+    networks: [frontend]
+    deploy:
+      restart_policy:
+        condition: on-failure
+  api:
+    image: ${BACKEND_IMAGE}
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/secrets/POSTGRES_PASSWORD
+      USER_PASSWORD_FILE: /run/secrets/USER_PASSWORD
+      OPERATOR_PASSWORD_FILE: /run/secrets/OPERATOR_PASSWORD
+    secrets: [POSTGRES_PASSWORD, USER_PASSWORD, OPERATOR_PASSWORD]
+    networks: [frontend, backend]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health/ready', timeout=4)"]
+      interval: 5s
+      timeout: 5s
+      start_period: 30s
+      retries: 5
+    deploy:
+      replicas: 2
+      placement:
+        constraints: [node.role == worker]
+        max_replicas_per_node: 1
+      update_config:
+        parallelism: 1
+        failure_action: rollback
+      restart_policy:
+        condition: any
+        delay: 3s
+  worker:
+    image: ${BACKEND_IMAGE}
+    command: ["python", "worker.py"]
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/secrets/POSTGRES_PASSWORD
+    secrets: [POSTGRES_PASSWORD]
+    networks: [backend]
+  db:
+    image: ${DB_IMAGE:-postgres:17-alpine}
+    environment:
+      POSTGRES_DB: helpdesk
+      POSTGRES_USER: helpdesk
+      POSTGRES_PASSWORD_FILE: /run/secrets/POSTGRES_PASSWORD
+    secrets: [POSTGRES_PASSWORD]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    networks: [backend]
+    deploy:
+      placement:
+        constraints: [node.labels.helpdesk-storage == true]
+  redis:
+    image: ${CACHE_IMAGE:-redis:7.4-alpine}
+    networks: [backend]
+networks:
+  frontend:
+    driver: overlay
+  backend:
+    driver: overlay
+    internal: true
+secrets:
+  POSTGRES_PASSWORD:
+    external: true
+    name: helpdesk-course-postgres
+  USER_PASSWORD:
+    external: true
+    name: helpdesk-course-user
+  OPERATOR_PASSWORD:
+    external: true
+    name: helpdesk-course-operator
+volumes:
+  pgdata:

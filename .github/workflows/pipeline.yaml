@@ -1,0 +1,124 @@
+name: Helpdesk CI/CD
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Routing unit tests
+        run: PYTHONPATH=backend python3 -m unittest discover -s tests -v
+      - name: Compose integration
+        run: |
+          ./scripts/init-env.sh
+          docker compose up -d --build --wait --wait-timeout 180
+          python3 tests/smoke.py --version local
+      - name: Diagnostics
+        if: failure()
+        run: docker compose logs --no-color --tail 100
+      - name: Remove disposable CI containers and volumes
+        if: always()
+        run: |
+          if test -f .env; then docker compose down -v; fi
+
+  publish:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      prefix: ${{ steps.images.outputs.prefix }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set image namespace
+        id: images
+        run: echo "prefix=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          platforms: linux/amd64,linux/arm64
+          push: true
+          build-args: VERSION=${{ github.sha }}
+          tags: ${{ steps.images.outputs.prefix }}/backend:${{ github.sha }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: ./web
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.images.outputs.prefix }}/web:${{ github.sha }}
+
+  deploy-preview:
+    if: vars.KUBE_CONTEXT == ''
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    permissions:
+      contents: read
+      packages: read
+    env:
+      IMAGE_PREFIX: ${{ needs.publish.outputs.prefix }}
+      KUBE_CONTEXT: kind-helpdesk-course
+      KUBECONFIG: ${{ runner.temp }}/helpdesk-kubeconfig
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.25'
+          cache: false
+      - name: Create a three-node Kubernetes preview
+        run: |
+          go install sigs.k8s.io/kind@v0.31.0
+          "$(go env GOPATH)/bin/kind" create cluster --name helpdesk-course \
+            --image kindest/node:v1.34.0 --config deploy/kind.yaml --kubeconfig "$KUBECONFIG" --wait 120s
+          kubectl get nodes
+          ./scripts/bootstrap-k8s.sh
+      - name: Configure registry access
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          kubectl -n helpdesk create secret docker-registry ghcr-pull \
+            --docker-server=ghcr.io --docker-username="$GITHUB_ACTOR" --docker-password="$GH_TOKEN"
+          kubectl -n helpdesk patch serviceaccount default -p '{"imagePullSecrets":[{"name":"ghcr-pull"}]}'
+      - name: Deploy commit and verify preview
+        run: |
+          ./scripts/deploy-k8s.sh "$IMAGE_PREFIX/web:$GITHUB_SHA" "$IMAGE_PREFIX/backend:$GITHUB_SHA"
+          ./scripts/verify-k8s.sh "$GITHUB_SHA"
+          kubectl -n helpdesk get pods -o wide
+
+  deploy:
+    if: vars.KUBE_CONTEXT != '' && vars.KUBECONFIG_PATH != ''
+    needs: publish
+    runs-on: [self-hosted, helpdesk-k8s]
+    environment: classroom
+    concurrency:
+      group: helpdesk-classroom
+      cancel-in-progress: false
+    timeout-minutes: 18
+    env:
+      IMAGE_PREFIX: ${{ needs.publish.outputs.prefix }}
+      KUBE_CONTEXT: ${{ vars.KUBE_CONTEXT }}
+      KUBECONFIG: ${{ vars.KUBECONFIG_PATH }}
+      USER_PASSWORD: ${{ secrets.USER_PASSWORD }}
+      OPERATOR_PASSWORD: ${{ secrets.OPERATOR_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy commit and wait for rollout
+        run: ./scripts/deploy-k8s.sh "$IMAGE_PREFIX/web:$GITHUB_SHA" "$IMAGE_PREFIX/backend:$GITHUB_SHA"
+      - name: Verify the deployed version
+        run: ./scripts/verify-k8s.sh "$GITHUB_SHA"

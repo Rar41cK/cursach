@@ -1,0 +1,4 @@
+#!/bin/sh
+export HELPDESK_RESOLVER="$(awk '/^nameserver / { print $2; exit }' /etc/resolv.conf)"
+export HELPDESK_API_HOST="${HELPDESK_API_HOST:-api}"
+export NGINX_ENVSUBST_FILTER='^HELPDESK_(RESOLVER|API_HOST)$'
