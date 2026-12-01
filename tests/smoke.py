@@ -64,6 +64,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--url", default="http://127.0.0.1:8080")
     parser.add_argument("--version")
+    parser.add_argument("--category", choices=("network", "software"), default="network")
     parser.add_argument("--queue", default="network")
     parser.add_argument("--priority", default="high")
     args = parser.parse_args()
@@ -76,9 +77,10 @@ def main():
     client.request("/api/login", "POST", expected=401, data={"username": "user", "password": "invalid-login"})
     user = client.login("user")
     operator = client.login("operator")
-    case = {"title": "Сеть недоступна всему отделу",
+    title = {"network": "Сеть недоступна всему отделу", "software": "ПО недоступно всему отделу"}[args.category]
+    case = {"title": title,
             "description": "Сквозная проверка маршрутизации заявки.",
-            "category": "network", "impact": "department"}
+            "category": args.category, "impact": "department"}
     client.request("/api/tickets", "POST", expected=403, token=operator, data=case)
     client.request("/api/tickets", "POST", expected=422, token=user, data={**case, "impact": "unsupported"})
     created = client.request("/api/tickets", "POST", expected=201, token=user, data=case)

@@ -2,7 +2,7 @@
 
 const $ = (id) => document.getElementById(id);
 const status = {pending: "На маршрутизации", queued: "В очереди", in_progress: "В работе", closed: "Закрыта"};
-const queues = {network: "Сетевая поддержка", identity: "Управление доступом", applications: "Поддержка ПО", general: "Общая поддержка"};
+const queues = {network: "Сетевая поддержка", identity: "Управление доступом", applications: "Поддержка ПО", general: "Общая поддержка", major_incidents: "Координация массовых сбоев"};
 const actions = {created: "Заявка создана", routed: "Назначены очередь и приоритет", in_progress: "Заявка принята в работу", closed: "Заявка закрыта"};
 let token = sessionStorage.getItem("helpdesk-token");
 let account = null;

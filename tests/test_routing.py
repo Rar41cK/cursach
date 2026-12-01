@@ -10,4 +10,5 @@ class RoutingTests(unittest.TestCase):
         }.items():
             for impact, priority in {"individual": "normal", "department": "high"}.items():
                 with self.subTest(category=category, impact=impact):
-                    self.assertEqual(classify(category, impact), (queue, priority))
+                    expected_queue = "major_incidents" if (category, impact) == ("software", "department") else queue
+                    self.assertEqual(classify(category, impact), (expected_queue, priority))
